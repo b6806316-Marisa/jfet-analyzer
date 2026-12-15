@@ -77,7 +77,7 @@ jfet-analyzer/
 │   ├── ideas.md            # Before AI + AI Review
 │   ├── design.md           # Requirements + Architecture
 │   └── validation.md       # ผลตรวจ 7 cases
-└── tests/                  # pytest 32 tests
+└── tests/                  # pytest 33 tests
 ```
 
 ## การทดสอบ
