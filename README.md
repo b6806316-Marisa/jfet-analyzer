@@ -1,88 +1,88 @@
-﻿# JFET Analyzer
+# JFET Analyzer
 
-เน€เธงเนเธเนเธญเธ Python (Flask) เธชเธณเธซเธฃเธฑเธเธจเธถเธเธฉเธฒ **N-channel JFET** เธ•เธฒเธกเธชเธกเธเธฒเธฃ Shockley เนเธฅเธฐเธงเธเธเธฃ **DC Self-Bias**
-เธชเธฃเนเธฒเธเน€เธเนเธเธเธฒเธ Lab 05 เธงเธดเธเธฒ ENG29 2121 โ€” Computer Programming for Electrical Engineers
+เว็บแอป Python (Flask) สำหรับศึกษา **N-channel JFET** ตามสมการ Shockley และวงจร **DC Self-Bias**
+สร้างเป็นงาน Lab 05 วิชา ENG29 2121 — Computer Programming for Electrical Engineers
 
-## เธเธงเธฒเธกเธชเธฒเธกเธฒเธฃเธ–
+## ความสามารถ
 
-- **เนเธซเธกเธ” Transfer Curve** โ€” เธฃเธฑเธ `IDSS`, `VP`, `VGS` เนเธฅเนเธงเธเธณเธเธงเธ“ `ID` เธเธฃเนเธญเธกเธงเธฒเธ”เธเธฃเธฒเธ IDโ€“VGS เนเธฅเธฐเธเธธเธ”เธ—เธณเธเธฒเธ
-- **เนเธซเธกเธ” Self-Bias Q-point** โ€” เธฃเธฑเธ `VDD`, `RD`, `RS`, `IDSS`, `VP` เนเธฅเนเธงเธซเธฒ `IDQ`, `VGSQ`, `VDSQ`
-  - เธงเธฒเธ”เน€เธชเนเธ bias `VGS = โ’IDยทRS` เธ—เธฑเธเธเธเน€เธชเนเธเนเธเนเธ เนเธซเนเน€เธซเนเธเธเธธเธ”เธ•เธฑเธ”เน€เธเนเธ Q-point
-  - เธ•เธฃเธงเธ Operating Region เธ”เนเธงเธขเน€เธเธทเนเธญเธเนเธ `VDS โฅ VGS โ’ VP`
-  - เนเธเนเธ **Warning** เน€เธกเธทเนเธญเนเธเธเธเธณเธฅเธญเธเนเธเนเนเธกเนเนเธ”เน (เนเธกเนเธฃเธฒเธขเธเธฒเธเน€เธเนเธ Q-point เธ—เธตเนเน€เธเธทเนเธญเธ–เธทเธญเนเธ”เน)
-- **Input Validation** โ€” เธเธเธดเน€เธชเธ `IDSS โค 0`, `VP โฅ 0`, `VDD โค 0`, `RD โค 0`, `RS โค 0`, `VGS > 0`
-  เนเธฅเธฐเธเนเธฒเธ—เธตเนเนเธกเนเนเธเนเธ•เธฑเธงเน€เธฅเธ
+- **โหมด Transfer Curve** — รับ `IDSS`, `VP`, `VGS` แล้วคำนวณ `ID` พร้อมวาดกราฟ ID–VGS และจุดทำงาน
+- **โหมด Self-Bias Q-point** — รับ `VDD`, `RD`, `RS`, `IDSS`, `VP` แล้วหา `IDQ`, `VGSQ`, `VDSQ`
+  - วาดเส้น bias `VGS = −ID·RS` ทับบนเส้นโค้ง ให้เห็นจุดตัดเป็น Q-point
+  - ตรวจ Operating Region ด้วยเงื่อนไข `VDS ≥ VGS − VP`
+  - แจ้ง **Warning** เมื่อแบบจำลองใช้ไม่ได้ (ไม่รายงานเป็น Q-point ที่เชื่อถือได้)
+- **Input Validation** — ปฏิเสธ `IDSS ≤ 0`, `VP ≥ 0`, `VDD ≤ 0`, `RD ≤ 0`, `RS ≤ 0`, `VGS > 0`
+  และค่าที่ไม่ใช่ตัวเลข
 
-## เธซเธเนเธงเธข
+## หน่วย
 
-เธ—เธฑเนเธเธฃเธฐเธเธเนเธเน **mA, kฮฉ, V** (ID[mA] ร— R[kฮฉ] = V) เนเธกเนเธกเธตเธเธฒเธฃเธเธชเธกเธซเธเนเธงเธข
+ทั้งระบบใช้ **mA, kΩ, V** (ID[mA] × R[kΩ] = V) ไม่มีการผสมหน่วย
 
-## เธเธฒเธฃเธ•เธดเธ”เธ•เธฑเนเธ
+## การติดตั้ง
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## เธงเธดเธเธตเธฃเธฑเธ
+## วิธีรัน
 
 ```bash
 python app.py
 ```
 
-เนเธฅเนเธงเน€เธเธดเธ” <http://127.0.0.1:5000>
+แล้วเปิด <http://127.0.0.1:5000>
 
-## เธ•เธฑเธงเธญเธขเนเธฒเธเธเธฒเธฃเนเธเนเธเธฒเธ
+## ตัวอย่างการใช้งาน
 
 ### Transfer Curve
 
-1. เน€เธฅเธทเธญเธเนเธ—เนเธ **Transfer Curve**
-2. เนเธชเน `IDSS = 8`, `VP = -4`, `VGS = -2`
-3. เธเธ” **Calculate**
+1. เลือกแท็บ **Transfer Curve**
+2. ใส่ `IDSS = 8`, `VP = -4`, `VGS = -2`
+3. กด **Calculate**
 
-เธเธฅเธฅเธฑเธเธเน: `ID = 2.00 mA`, Status = Shockley model (valid) เนเธฅเธฐเธเธฃเธฒเธเธเธธเธ”เธ—เธณเธเธฒเธเธเธเน€เธชเนเธเนเธเนเธ
+ผลลัพธ์: `ID = 2.00 mA`, Status = Shockley model (valid) และกราฟจุดทำงานบนเส้นโค้ง
 
 ### Self-Bias Q-point
 
-1. เน€เธฅเธทเธญเธเนเธ—เนเธ **Self-Bias Q-point**
-2. เนเธชเน `VDD = 15`, `RD = 2`, `RS = 1`, `IDSS = 8`, `VP = -4`
-3. เธเธ” **Calculate**
+1. เลือกแท็บ **Self-Bias Q-point**
+2. ใส่ `VDD = 15`, `RD = 2`, `RS = 1`, `IDSS = 8`, `VP = -4`
+3. กด **Calculate**
 
-เธเธฅเธฅเธฑเธเธเน: `IDQ = 2.00 mA`, `VGSQ = -2.00 V`, `VDSQ = 9.00 V`, Region = Saturation (valid)
+ผลลัพธ์: `IDQ = 2.00 mA`, `VGSQ = -2.00 V`, `VDSQ = 9.00 V`, Region = Saturation (valid)
 
-เธฅเธญเธเน€เธเธฅเธตเนเธขเธ `VDD = 6` โ’ `VDSQ = 0 V` เธเธถเนเธเนเธกเนเธเนเธฒเธเน€เธเธทเนเธญเธเนเธ Saturation เนเธเธฃเนเธเธฃเธกเธเธฐเนเธชเธ”เธ Warning
+ลองเปลี่ยน `VDD = 6` → `VDSQ = 0 V` ซึ่งไม่ผ่านเงื่อนไข Saturation โปรแกรมจะแสดง Warning
 
-## เนเธเธฃเธเธชเธฃเนเธฒเธเนเธเธฃเน€เธเธเธ•เน
+## โครงสร้างโปรเจกต์
 
 ```
 jfet-analyzer/
-โ”โ”€โ”€ app.py                  # Flask routes
-โ”โ”€โ”€ jfet.py                 # เธชเธกเธเธฒเธฃ Shockley + Self-Bias solver + validation
-โ”โ”€โ”€ plotting.py             # เธชเธฃเนเธฒเธเธเธฃเธฒเธเน€เธเนเธ base64 PNG
-โ”โ”€โ”€ templates/index.html    # เธซเธเนเธฒเน€เธงเนเธ 2 เนเธ—เนเธ
-โ”โ”€โ”€ static/style.css        # เธซเธเนเธฒเธ•เธฒ
-โ”โ”€โ”€ requirements.txt
-โ”โ”€โ”€ docs/
-โ”   โ”โ”€โ”€ ideas.md            # Before AI + AI Review
-โ”   โ”โ”€โ”€ design.md           # Requirements + Architecture
-โ”   โ””โ”€โ”€ validation.md       # เธเธฅเธ•เธฃเธงเธ 7 cases
-โ””โ”€โ”€ tests/                  # pytest 32 tests
+├── app.py                  # Flask routes
+├── jfet.py                 # สมการ Shockley + Self-Bias solver + validation
+├── plotting.py             # สร้างกราฟเป็น base64 PNG
+├── templates/index.html    # หน้าเว็บ 2 แท็บ
+├── static/style.css        # หน้าตา
+├── requirements.txt
+├── docs/
+│   ├── ideas.md            # Before AI + AI Review
+│   ├── design.md           # Requirements + Architecture
+│   └── validation.md       # ผลตรวจ 7 cases
+└── tests/                  # pytest 32 tests
 ```
 
-## เธเธฒเธฃเธ—เธ”เธชเธญเธ
+## การทดสอบ
 
 ```bash
-python -m pip install pytest   # dev dependency (เนเธกเนเธญเธขเธนเนเนเธ requirements.txt)
+python -m pip install pytest   # dev dependency (ไม่อยู่ใน requirements.txt)
 python -m pytest -v
 ```
 
-## เธเธญเธเน€เธเธ•เนเธเธเธเธณเธฅเธญเธ
+## ขอบเขตแบบจำลอง
 
-- เน€เธเธเธฒเธฐ N-channel JFET, เนเธเน Shockley model (DC ideal)
-- เธชเธกเธเธฒเธฃ Shockley เนเธเนเนเธ”เนเน€เธกเธทเนเธญ `VP โค VGS โค 0` เนเธฅเธฐ `VDS โฅ VGS โ’ VP`
-- เนเธกเนเธเธฃเธญเธเธเธฅเธธเธก MOSFET, JFET เธซเธฅเธฒเธขเธ•เธฑเธง, เธงเธเธเธฃ AC เนเธฅเธฐ SPICE
-- เธเนเธฒเธ—เธตเนเนเธ”เนเน€เธเนเธเนเธเธเธเธณเธฅเธญเธเธเธฒเธฃเธชเธญเธ เนเธกเนเนเธเนเธเธฅเธงเธฑเธ”เธญเธธเธเธเธฃเธ“เนเธเธฃเธดเธ
+- เฉพาะ N-channel JFET, ใช้ Shockley model (DC ideal)
+- สมการ Shockley ใช้ได้เมื่อ `VP ≤ VGS ≤ 0` และ `VDS ≥ VGS − VP`
+- ไม่ครอบคลุม MOSFET, JFET หลายตัว, วงจร AC และ SPICE
+- ค่าที่ได้เป็นแบบจำลองการสอน ไม่ใช่ผลวัดอุปกรณ์จริง
 
-## เน€เธญเธเธชเธฒเธฃ
+## เอกสาร
 
-- `docs/design.md` โ€” requirements, acceptance criteria, data flow
-- `docs/validation.md` โ€” เธเธฅเธ•เธฃเธงเธ J1โ€“J6, AC-08 เธเธฃเนเธญเธกเธเธฒเธฃเธเธณเธเธงเธ“เธญเนเธฒเธเธญเธดเธ
+- `docs/design.md` — requirements, acceptance criteria, data flow
+- `docs/validation.md` — ผลตรวจ J1–J6, AC-08 พร้อมการคำนวณอ้างอิง
