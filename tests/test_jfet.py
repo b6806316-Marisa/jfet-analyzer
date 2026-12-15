@@ -1,5 +1,12 @@
 import pytest
-from jfet import InputError, transfer_current, transfer_curve, validate_device
+from jfet import (
+    InputError,
+    check_region,
+    solve_self_bias,
+    transfer_current,
+    transfer_curve,
+    validate_device,
+)
 
 
 def test_transfer_at_zero_is_idss():
@@ -50,3 +57,46 @@ def test_curve_starts_at_vp_and_ends_at_zero():
     assert len(pts) == 101
     assert pts[0] == pytest.approx((-4.0, 0.0))
     assert pts[-1] == pytest.approx((0.0, 8.0))
+
+
+def test_self_bias_ac04():
+    q = solve_self_bias(15.0, 2.0, 1.0, 8.0, -4.0)
+    assert q.id_mA == pytest.approx(2.0, abs=1e-6)
+    assert q.vgs_v == pytest.approx(-2.0, abs=1e-6)
+    assert q.vds_v == pytest.approx(9.0, abs=1e-6)
+    assert q.saturated is True
+    assert q.warning is None
+
+
+def test_self_bias_low_vdd_warns_ac05():
+    q = solve_self_bias(6.0, 2.0, 1.0, 8.0, -4.0)
+    assert q.id_mA == pytest.approx(2.0, abs=1e-6)
+    assert q.vds_v == pytest.approx(0.0, abs=1e-6)
+    assert q.saturated is False
+    assert q.warning is not None
+
+
+def test_self_bias_large_rs_still_solves_ac08():
+    q = solve_self_bias(15.0, 2.0, 2.0, 8.0, -4.0)
+    assert 0.0 < q.id_mA < 8.0
+    assert q.vgs_v == pytest.approx(-q.id_mA * 2.0, abs=1e-6)
+
+
+def test_self_bias_rejects_bad_resistors():
+    with pytest.raises(InputError):
+        solve_self_bias(15.0, 0.0, 1.0, 8.0, -4.0)
+
+
+def test_self_bias_rejects_bad_vdd():
+    with pytest.raises(InputError):
+        solve_self_bias(0.0, 2.0, 1.0, 8.0, -4.0)
+
+
+def test_check_region_true_and_false():
+    assert check_region(9.0, -2.0, -4.0) is True
+    assert check_region(0.0, -2.0, -4.0) is False
+
+
+def test_self_bias_tiny_idss_is_finite():
+    q = solve_self_bias(15.0, 2.0, 1.0, 1e-9, -4.0)
+    assert 0.0 <= q.id_mA < 1e-6

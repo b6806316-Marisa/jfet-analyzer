@@ -36,3 +36,48 @@ def transfer_curve(idss: float, vp: float, n: int = 101) -> list[tuple[float, fl
         vgs = vp + (0.0 - vp) * i / (n - 1)
         pts.append((vgs, transfer_current(idss, vp, vgs).id_mA))
     return pts
+
+
+@dataclass
+class QPoint:
+    id_mA: float
+    vgs_v: float
+    vds_v: float
+    saturated: bool
+    warning: str | None = None
+
+
+def check_region(vds: float, vgs: float, vp: float) -> bool:
+    return vds >= (vgs - vp)
+
+
+def _g(vgs: float, idss: float, vp: float, rs: float) -> float:
+    return idss * (1 - vgs / vp) ** 2 + vgs / rs
+
+
+def solve_self_bias(vdd: float, rd: float, rs: float,
+                    idss: float, vp: float) -> QPoint:
+    validate_device(idss, vp)
+    if vdd <= 0:
+        raise InputError("VDD ต้องมากกว่า 0 V")
+    if rd <= 0:
+        raise InputError("RD ต้องมากกว่า 0 kOhm")
+    if rs <= 0:
+        raise InputError("RS ต้องมากกว่า 0 kOhm")
+
+    lo, hi = vp, 0.0  # g(lo) < 0, g(hi) = IDSS > 0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if _g(mid, idss, vp, rs) > 0:
+            hi = mid
+        else:
+            lo = mid
+    vgs = (lo + hi) / 2
+    idq = -vgs / rs
+    vds = vdd - idq * (rd + rs)
+    saturated = check_region(vds, vgs, vp)
+    warning = None
+    if not saturated:
+        warning = ("Model not applicable: VDS < VGS - VP "
+                   "(ไม่ใช่ Q-point ที่เชื่อถือได้)")
+    return QPoint(idq, vgs, vds, saturated, warning)
