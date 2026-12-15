@@ -71,6 +71,7 @@ jfet-analyzer/
 ## การทดสอบ
 
 ```bash
+python -m pip install pytest   # dev dependency (ไม่อยู่ใน requirements.txt)
 python -m pytest -v
 ```
 

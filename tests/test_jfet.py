@@ -100,3 +100,16 @@ def test_check_region_true_and_false():
 def test_self_bias_tiny_idss_is_finite():
     q = solve_self_bias(15.0, 2.0, 1.0, 1e-9, -4.0)
     assert 0.0 <= q.id_mA < 1e-6
+
+
+def test_curve_awkward_vp_has_exact_endpoints():
+    pts = transfer_curve(8.0, -1.289)
+    assert len(pts) == 101
+    assert pts[0][0] == -1.289
+    assert pts[-1][0] == 0.0
+    assert all(vgs <= 0.0 for vgs, _ in pts)
+
+
+def test_curve_rejects_single_point():
+    with pytest.raises(InputError):
+        transfer_curve(8.0, -4.0, n=1)

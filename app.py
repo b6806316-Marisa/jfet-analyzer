@@ -1,4 +1,6 @@
 """JFET Analyzer — Flask UI for N-channel JFET transfer and self-bias analysis."""
+import math
+
 from flask import Flask, render_template, request
 
 from jfet import InputError, solve_self_bias, transfer_current
@@ -16,13 +18,18 @@ DEFAULTS = {
 
 
 def parse_float(text: str, name: str) -> float:
-    text = (text or "").strip().replace(",", ".")
+    text = (text or "").strip()
     if not text:
         raise InputError(f"กรุณากรอก {name}")
+    if "," in text:
+        raise InputError(f"{name}: ใช้จุด (.) เป็นทศนิยม ไม่ใช้คอมมา")
     try:
-        return float(text)
+        value = float(text)
     except ValueError:
         raise InputError(f"{name} ต้องเป็นตัวเลข")
+    if not math.isfinite(value):
+        raise InputError(f"{name} ต้องเป็นจำนวนจำกัด")
+    return value
 
 
 @app.route("/", methods=["GET", "POST"])

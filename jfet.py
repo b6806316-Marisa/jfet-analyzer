@@ -31,9 +31,17 @@ def transfer_current(idss: float, vp: float, vgs: float) -> TransferResult:
 
 def transfer_curve(idss: float, vp: float, n: int = 101) -> list[tuple[float, float]]:
     validate_device(idss, vp)
+    if n < 2:
+        raise InputError("จำนวนจุดกราฟต้องอย่างน้อย 2")
+    span = -vp
     pts = []
     for i in range(n):
-        vgs = vp + (0.0 - vp) * i / (n - 1)
+        t = i / (n - 1)
+        vgs = vp + span * t
+        if vgs > 0.0:
+            vgs = 0.0
+        elif vgs < vp:
+            vgs = vp
         pts.append((vgs, transfer_current(idss, vp, vgs).id_mA))
     return pts
 

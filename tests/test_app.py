@@ -50,3 +50,35 @@ def test_non_numeric_input_shows_error():
         "mode": "transfer", "idss": "abc", "vp": "-4", "vgs": "-2",
     })
     assert r.status_code == 200
+
+
+def test_transfer_awkward_vp_renders_plot_without_error():
+    r = client().post("/", data={
+        "mode": "transfer", "idss": "8", "vp": "-1.289", "vgs": "-0.5",
+    })
+    assert b'class="plot"' in r.data
+    assert b'class="error"' not in r.data
+
+
+def test_nan_input_shows_error():
+    r = client().post("/", data={
+        "mode": "transfer", "idss": "8", "vp": "-4", "vgs": "nan",
+    })
+    assert r.status_code == 200
+    assert b'class="error"' in r.data
+
+
+def test_infinite_input_shows_error():
+    r = client().post("/", data={
+        "mode": "self_bias", "vdd": "15", "rd": "2", "rs": "1",
+        "idss": "1e999", "vp": "-4",
+    })
+    assert r.status_code == 200
+    assert b'class="error"' in r.data
+
+
+def test_comma_input_shows_error():
+    r = client().post("/", data={
+        "mode": "transfer", "idss": "1,000", "vp": "-4", "vgs": "-2",
+    })
+    assert b'class="error"' in r.data

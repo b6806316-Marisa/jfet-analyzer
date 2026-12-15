@@ -17,6 +17,18 @@ def _to_data_uri(fig) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def self_bias_point_label(q: QPoint) -> str:
+    if q.saturated:
+        return "Q-point"
+    return "Candidate operating point (model not applicable)"
+
+
+def self_bias_title(q: QPoint) -> str:
+    if q.saturated:
+        return "Self-Bias Q-point"
+    return "Self-Bias operating point (model not applicable)"
+
+
 def transfer_plot_png(idss: float, vp: float, vgs: float, id_mA: float) -> str:
     pts = transfer_curve(idss, vp)
     xs = [p[0] for p in pts]
@@ -46,10 +58,10 @@ def self_bias_plot_png(idss: float, vp: float, rs: float, q: QPoint) -> str:
     ax.plot([vp, 0.0], [-vp / rs, 0.0], "--", color="#4d7fa9",
             linewidth=1.8, label="Self-bias: V_GS = -I_D R_S")
     ax.scatter([q.vgs_v], [q.id_mA], color="#a65a2c", zorder=5,
-               label="Q-point")
+               label=self_bias_point_label(q))
     ax.set_xlabel("V_GS (V)")
     ax.set_ylabel("I_D (mA)")
-    ax.set_title("Self-Bias Q-point")
+    ax.set_title(self_bias_title(q))
     ax.grid(True, alpha=0.3)
     ax.set_xlim(vp - 0.1, 0.1)
     ax.set_ylim(bottom=0)
