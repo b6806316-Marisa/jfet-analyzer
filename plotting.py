@@ -29,6 +29,13 @@ def self_bias_title(q: QPoint) -> str:
     return "Self-Bias operating point (model not applicable)"
 
 
+def write_data_uri(uri: str, path) -> None:
+    """Decode a PNG data URI and write it to a file."""
+    _, encoded = uri.split(",", 1)
+    with open(path, "wb") as fh:
+        fh.write(base64.b64decode(encoded))
+
+
 def transfer_plot_png(idss: float, vp: float, vgs: float, id_mA: float) -> str:
     pts = transfer_curve(idss, vp)
     xs = [p[0] for p in pts]

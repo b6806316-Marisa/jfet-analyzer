@@ -51,6 +51,18 @@ python app.py
 
 ลองเปลี่ยน `VDD = 6` → `VDSQ = 0 V` ซึ่งไม่ผ่านเงื่อนไข Saturation โปรแกรมจะแสดง Warning
 
+## กราฟตัวอย่าง (ไฟล์ PNG นอกเว็บ)
+
+```bash
+python make_plots.py
+```
+
+จะสร้างไฟล์ใน `outputs/`:
+
+- `transfer_curve.png` — IDSS=8 mA, VP=−4 V, VGS=−2 V
+- `self_bias_qpoint.png` — VDD=15 V, RD=2 kΩ, RS=1 kΩ (Saturation)
+- `self_bias_warning.png` — VDD=6 V (Warning)
+
 ## โครงสร้างโปรเจกต์
 
 ```
