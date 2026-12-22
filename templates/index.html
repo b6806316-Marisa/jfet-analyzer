@@ -15,15 +15,6 @@
   </header>
 
   <main class="layout">
-    <nav class="presets" aria-label="Reference cases EE01-EE09">
-      <span class="presets-title">Reference cases</span>
-      {% for code, p in presets.items() %}
-      <a class="preset{% if selected_preset == code %} active{% endif %}"
-         href="/?preset={{ code }}"
-         title="{{ device_labels[p.device] }} &middot; {{ bias_labels[p.bias] }}">{{ code }}</a>
-      {% endfor %}
-    </nav>
-
     <div class="columns">
       <section class="card">
         <h2>Circuit &amp; Device Parameters</h2>
@@ -39,7 +30,7 @@
           <div class="row">
             <label for="bias">Bias Method</label>
             <select id="bias" name="bias">
-              {% for b in supported[device] %}
+              {% for b in biases %}
               <option value="{{ b }}"{% if b == bias %} selected{% endif %}>{{ bias_labels[b] }}</option>
               {% endfor %}
             </select>
@@ -164,25 +155,57 @@
       &middot; <a href="/lab5">Lab 05 analyzer</a></p>
   </footer>
 
+  {% if combo_error %}
+  <div class="modal-backdrop" id="combo-modal" role="dialog" aria-modal="true" aria-labelledby="combo-modal-title">
+    <div class="modal">
+      <h3 id="combo-modal-title">เลือก Device / Bias Method ไม่ถูกต้อง</h3>
+      <div class="error">{{ combo_error }}</div>
+      <button type="button" class="modal-close" id="combo-modal-close">รับทราบ</button>
+    </div>
+  </div>
+  {% endif %}
+
   <script>
     const SUPPORTED = {{ supported|tojson }};
     const BIAS_LABELS = {{ bias_labels|tojson }};
+    const DEVICE_LABELS = {{ device_labels|tojson }};
     const deviceSel = document.getElementById("device");
     const biasSel = document.getElementById("bias");
+    let comboModal = document.getElementById("combo-modal");
 
-    function refreshBiasOptions() {
-      const dev = deviceSel.value;
-      const allowed = SUPPORTED[dev] || [];
-      const current = biasSel.value;
-      biasSel.innerHTML = "";
-      allowed.forEach(function (b) {
-        const o = document.createElement("option");
-        o.value = b;
-        o.textContent = BIAS_LABELS[b];
-        if (b === current) o.selected = true;
-        biasSel.appendChild(o);
-      });
-      if (!allowed.includes(current) && allowed.length) biasSel.value = allowed[0];
+    function hideComboWarning() {
+      if (comboModal) {
+        comboModal.remove();
+        comboModal = null;
+      }
+    }
+
+    function showComboWarning(message) {
+      hideComboWarning();
+      comboModal = document.createElement("div");
+      comboModal.className = "modal-backdrop";
+      comboModal.id = "combo-modal";
+      comboModal.setAttribute("role", "dialog");
+      comboModal.setAttribute("aria-modal", "true");
+
+      const box = document.createElement("div");
+      box.className = "modal";
+      const title = document.createElement("h3");
+      title.textContent = "เลือก Device / Bias Method ไม่ถูกต้อง";
+      const err = document.createElement("div");
+      err.className = "error";
+      err.textContent = message;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "modal-close";
+      btn.textContent = "รับทราบ";
+      btn.addEventListener("click", hideComboWarning);
+
+      box.appendChild(title);
+      box.appendChild(err);
+      box.appendChild(btn);
+      comboModal.appendChild(box);
+      document.body.appendChild(comboModal);
     }
 
     function refreshFields() {
@@ -195,9 +218,28 @@
       });
     }
 
-    deviceSel.addEventListener("change", function () { refreshBiasOptions(); refreshFields(); });
-    biasSel.addEventListener("change", refreshFields);
-    refreshBiasOptions();
+    function checkCombo() {
+      const dev = deviceSel.value;
+      const bias = biasSel.value;
+      const allowed = SUPPORTED[dev] || [];
+      if (!allowed.includes(bias)) {
+        const allowedText = allowed.map(function (b) { return BIAS_LABELS[b]; }).join(", ");
+        showComboWarning(DEVICE_LABELS[dev] + " ไม่รองรับ " + BIAS_LABELS[bias] +
+          " — กรุณาเลือก Bias Method ที่รองรับ: " + allowedText);
+      } else {
+        hideComboWarning();
+      }
+    }
+
+    function onSelectionChange() {
+      refreshFields();
+      checkCombo();
+    }
+
+    const existingClose = document.getElementById("combo-modal-close");
+    if (existingClose) existingClose.addEventListener("click", hideComboWarning);
+    deviceSel.addEventListener("change", onSelectionChange);
+    biasSel.addEventListener("change", onSelectionChange);
     refreshFields();
   </script>
 </body>

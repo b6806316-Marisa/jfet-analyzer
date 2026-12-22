@@ -199,38 +199,48 @@ footer {
 
 [hidden] { display: none !important; }
 
-.presets {
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 18px 0 0;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(16, 54, 88, 0.45);
 }
 
-.presets-title {
-  font-weight: 700;
-  color: var(--navy);
-  margin-right: 4px;
-}
-
-.preset {
-  padding: 5px 12px;
+.modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 22px 24px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 12px;
+  box-shadow: 0 18px 45px rgba(16, 54, 88, 0.28);
+}
+
+.modal h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
   color: var(--navy);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.88rem;
 }
 
-.preset:hover { border-color: var(--teal); color: var(--teal); }
+.modal .error { margin: 0 0 16px; }
 
-.preset.active {
+.modal-close {
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 7px;
   background: var(--teal);
-  border-color: var(--teal);
   color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
+
+.modal-close:hover { background: #056159; }
 
 .row select {
   flex: 1;

@@ -145,6 +145,8 @@ def transfer_bias_plot_png(device: str, params: dict, q: QResult) -> str:
 
     ax.scatter([s["q"][0]], [s["q"][1]], color="#103658", zorder=5, s=55,
                label=qpoint_label(q))
+    _draw_guides(ax, s["xlim"], s["ylim"], s["q"][0], s["q"][1])
+    _annotate_q(ax, qpoint_annotation(q, "vgs"), s["q"][0], s["q"][1])
 
     ax.set_xlabel("$V_{GS}$ (V)")
     ax.set_ylabel("$I_D$ (mA)")
@@ -162,6 +164,41 @@ def qpoint_label(q: QResult) -> str:
     if q.status == "cutoff":
         return "Cutoff point (I_D = 0)"
     return "Candidate point (model not applicable)"
+
+
+def _qpoint_prefix(q: QResult) -> str:
+    if q.status == "saturation":
+        return "Q"
+    if q.status == "cutoff":
+        return "Cutoff"
+    return "Candidate"
+
+
+def qpoint_annotation(q: QResult, axis: str) -> str:
+    """Coordinate label next to Q: axis is 'vgs' (graph A) or 'vds' (graph B)."""
+    x = q.vgsq_v if axis == "vgs" else q.vdsq_v
+    return f"{_qpoint_prefix(q)} ({x:.2f} V, {q.idq_mA:.2f} mA)"
+
+
+def guide_segments(xlim, ylim, xq, yq):
+    """Dashed guides from each axis to the Q-point."""
+    return [
+        ((xq, ylim[0]), (xq, yq)),
+        ((xlim[0], yq), (xq, yq)),
+    ]
+
+
+def _draw_guides(ax, xlim, ylim, xq, yq) -> None:
+    for (gx1, gy1), (gx2, gy2) in guide_segments(xlim, ylim, xq, yq):
+        ax.plot([gx1, gx2], [gy1, gy2], "--", color="#8aa4b8", linewidth=1.2,
+                zorder=2)
+
+
+def _annotate_q(ax, text: str, xq: float, yq: float) -> None:
+    ax.annotate(text, (xq, yq), textcoords="offset points", xytext=(8, 8),
+                fontsize=9, color="#103658", zorder=6,
+                bbox=dict(boxstyle="round,pad=0.25", fc="white",
+                          ec="#cedde7", alpha=0.92))
 
 
 def load_line_series(params: dict, q: QResult) -> tuple[tuple[float, float],
@@ -188,12 +225,15 @@ def load_line_plot_png(params: dict, q: QResult) -> str:
             label="DC drain load line")
     ax.scatter([q.vdsq_v], [q.idq_mA], color="#103658", zorder=5, s=55,
                label=qpoint_label(q))
+    xlim, ylim = load_line_limits(params, q)
+    _draw_guides(ax, xlim, ylim, q.vdsq_v, q.idq_mA)
+    _annotate_q(ax, qpoint_annotation(q, "vds"), q.vdsq_v, q.idq_mA)
 
     ax.set_xlabel("$V_{DS}$ (V)")
     ax.set_ylabel("$I_D$ (mA)")
     ax.set_title("DC Drain Load Line")
     ax.grid(True, alpha=0.3)
-    ax.set_xlim(*load_line_limits(params, q)[0])
-    ax.set_ylim(*load_line_limits(params, q)[1])
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
     ax.legend(fontsize=8)
     return _to_data_uri(fig)

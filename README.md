@@ -16,10 +16,15 @@ Drain-to-Gate Feedback** ตามใบงาน Lab 06 ต่อยอดจ�
 - **กราฟ 2 รูป**
   - **A · Transfer Characteristic × Bias Line** — จุดตัดคือ `(VGSQ, IDQ)`
     (Fixed = เส้นตั้ง, Self/Divider = เส้นที่มีความชันตาม `RS`, Feedback = เส้นตาม `RD`)
+    มีเส้นประลากจากแกน `VGS` และ `ID` มาถึงจุด Q พร้อมป้ายพิกัด `Q (VGSQ, IDQ)`
   - **B · DC Drain Load Line** — จาก `(0, VDD/(RD+RS))` ถึง `(VDD, 0)` พร้อม Q
+    และเส้นประจากแกน `VDS` และ `ID` มาถึงจุด Q พร้อมป้ายพิกัด `Q (VDSQ, IDQ)`
 - **Schematic SVG** ตาม Device และ Bias ที่เลือก (JFET ลูกศรเข้า channel,
   d-MOSFET channel ทึบ, e-MOSFET channel ขาด, มี RD/RS/RG/R1/R2 ตรงวงจร)
-- **Preset EE01–EE09** กดครั้งเดียวเพื่อโหลดค่าและคำนวณ
+- **เลือก Device และ Bias Method จาก Dropdown 2 ช่อง** — ถ้าเลือกคู่ที่ไม่รองรับ
+  (เช่น e-MOSFET + Self-Bias) จะมีข้อความแจ้งเตือนกลางจอทันที
+- **Preset EE01–EE09** ยังเปิดได้ผ่าน URL `/?preset=EE01` … `/?preset=EE09`
+  (เลือก Device/Bias Method แล้วระบบเติมค่าเริ่มต้นของเคสนั้น)
 - **Model Limits**: รายงาน Cutoff, Warning เมื่อ Region ไม่ผ่าน, และ Input Invalid
   (เช่น JFET `VG > 0`, `VP ≥ 0`, `VT ≤ 0`, ค่า `nan/inf/คอมมา`)
 - **หน้า Lab 05 เดิม** ยังใช้งานได้ที่ `/lab5`
@@ -63,18 +68,25 @@ python app.py
 
 ## ตัวอย่างการใช้งาน (Lab 06)
 
-1. เปิดหน้าเว็บ → กด preset **EE02** (JFET Self-Bias)
+1. เปิดหน้าเว็บ → เลือก **Device = JFET (N-channel)** และ **Bias Method = Self-Bias**
+   (หรือเปิด `/?preset=EE02`) → กด **Calculate Q-Point**
    - ได้ `IDQ = 2.00 mA`, `VGSQ = -2.00 V`, `VDSQ = 9.00 V`, Saturation
    - กราฟ A ตัดที่ (−2 V, 2 mA) และกราฟ B มี Q ที่ (9 V, 2 mA)
+   - ทั้งสองกราฟมีเส้นประจากแกนถึงจุด Q และป้ายพิกัด Q กำกับ
 2. แก้ `RS = 1 → 2` แล้วกด **Calculate Q-Point**
    - ได้ `IDQ = 1.22 mA`, `VGSQ = -2.44 V`, `VDSQ = 10.12 V` (กราฟเปลี่ยนตาม)
-3. ลอง **EE03** (JFET Divider) → `VG = 3.00 V` แต่ `VGSQ = -1.13 V` เพราะมี `VS = 4.13 V`
-4. ลอง **EE04** (d-MOSFET Fixed, `VG = +1`) → ทำงานได้ที่ VGS บวก
-5. ลอง **EE09** (e-MOSFET Feedback) → `VG = VD = VGSQ = VDSQ = 4.00 V`
-6. ลอง **EE02 แล้วตั้ง VDD = 6** → ระบบแสดง Warning ว่าแบบจำลองไม่ครอบคลุม
+3. ลอง **Device = JFET, Bias Method = Voltage-Divider Bias** (`/?preset=EE03`)
+   → `VG = 3.00 V` แต่ `VGSQ = -1.13 V` เพราะมี `VS = 4.13 V`
+4. ลอง **Device = d-MOSFET, Bias Method = Fixed Bias** (`/?preset=EE04`, `VG = +1`)
+   → ทำงานได้ที่ VGS บวก
+5. ลอง **Device = e-MOSFET, Bias Method = Drain-to-Gate Feedback Bias** (`/?preset=EE09`)
+   → `VG = VD = VGSQ = VDSQ = 4.00 V`
+6. ลอง **Device = e-MOSFET, Bias Method = Self-Bias** → มีข้อความเตือนกลางจอว่า
+   e-MOSFET ไม่รองรับ Self-Bias พร้อมรายการ Bias Method ที่รองรับ
+7. ลอง **JFET Self-Bias แล้วตั้ง VDD = 6** → ระบบแสดง Warning ว่าแบบจำลองไม่ครอบคลุม
    (VDS < VGS − VP) และกราฟกำกับว่า Candidate point ไม่ใช่ Q-point ที่ยืนยันได้
-7. ลอง **EE07 แล้วตั้ง VG = 1 (< VT = 2)** → Cutoff, `IDQ = 0`
-8. ลอง **JFET Fixed VG = 1** → Input invalid (gate forward-bias)
+8. ลอง **e-MOSFET Fixed Bias แล้วตั้ง VG = 1 (< VT = 2)** → Cutoff, `IDQ = 0`
+9. ลอง **JFET Fixed Bias VG = 1** → Input invalid (gate forward-bias)
 
 ## Reference cases EE01–EE09
 
@@ -117,12 +129,12 @@ jfet-analyzer/
 ├── docs/
 │   ├── design-lab06.md     # Design ที่อนุมัติแล้ว (Lab 06)
 │   ├── validation-lab06.md # หลักฐาน Coverage/Equations/Graphs/Sensitivity/Limits (Lab 06)
-│   ├── screenshots/        # ภาพหน้าเว็บจริง (EE02, EE03, EE04, EE06, EE07, EE09 + warning/cutoff/invalid)
+│   ├── screenshots/        # ภาพหน้าเว็บจริง (EE02, EE03, EE04, EE06, EE07, EE09 + warning/cutoff/invalid/คู่ไม่รองรับ)
 │   ├── ideas.md            # Before AI + AI Review (Lab 05)
 │   ├── design.md           # Design (Lab 05)
 │   └── validation.md       # Validation (Lab 05)
 ├── outputs/                # กราฟ PNG ตัวอย่าง
-├── tests/                  # pytest 81 tests
+├── tests/                  # pytest 111 tests
 └── requirements.txt
 ```
 
@@ -133,8 +145,8 @@ python -m pip install pytest   # dev dependency
 python -m pytest -q
 ```
 
-ผลปัจจุบัน: **81 passed** — `test_fet.py` (19), `test_app.py` (24),
-`test_plotting.py` (11), `test_schematic.py` (9), `test_jfet.py` (18)
+ผลปัจจุบัน: **111 passed** — `test_fet.py` (32), `test_app.py` (32),
+`test_jfet.py` (18), `test_plotting.py` (17), `test_schematic.py` (12)
 
 ## ขอบเขตแบบจำลอง
 

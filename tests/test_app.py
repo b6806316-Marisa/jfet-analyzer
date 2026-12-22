@@ -237,3 +237,40 @@ def test_lab06_blank_field_shows_error():
     })
     assert r.status_code == 200
     assert b'class="error"' in r.data
+
+
+# ---- UI adjustments: selectors, centered warning, graph guides ----
+
+def test_lab06_selectors_offer_all_biases():
+    r = client().get("/?device=emos&bias=fixed")
+    assert b'name="device"' in r.data
+    assert b'name="bias"' in r.data
+    assert b'<option value="self"' in r.data
+    assert b'<option value="feedback"' in r.data
+
+
+def test_lab06_preset_chips_replaced_by_selectors():
+    r = client().get("/")
+    assert b'class="presets"' not in r.data
+    assert b'href="/?preset=' not in r.data
+    assert b'name="device"' in r.data
+    assert b'name="bias"' in r.data
+
+
+def test_lab06_invalid_combo_shows_centered_warning_post():
+    r = client().post("/", data={
+        "device": "emos", "bias": "self", "vdd": "15", "rd": "2",
+        "rs": "1", "vt": "2", "k": "1",
+    })
+    assert r.status_code == 200
+    assert b'class="modal-backdrop"' in r.data
+    assert b'class="error"' in r.data
+    assert b"e-MOSFET" in r.data
+
+
+def test_lab06_invalid_combo_shows_warning_on_get():
+    r = client().get("/?device=emos&bias=self")
+    assert r.status_code == 200
+    assert b'class="modal-backdrop"' in r.data
+    assert b'class="error"' in r.data
+    assert b"data:image/png;base64," not in r.data

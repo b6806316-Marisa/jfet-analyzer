@@ -4,6 +4,7 @@ import math
 from flask import Flask, render_template, request
 
 from fet import (
+    BIASES,
     BIAS_LABELS,
     DEVICE_LABELS,
     DEVICES,
@@ -102,12 +103,23 @@ def _form_from_preset(code: str) -> tuple[str, str, dict]:
     return p["device"], p["bias"], form
 
 
+def _combo_error(device: str, bias: str) -> str | None:
+    if device not in DEVICES:
+        return "ไม่รู้จักชนิด FET ที่เลือก"
+    if bias not in BIAS_LABELS or bias not in SUPPORTED[device]:
+        bias_label = BIAS_LABELS.get(bias, f"'{bias}'")
+        allowed = ", ".join(BIAS_LABELS[b] for b in SUPPORTED[device])
+        return (f"{DEVICE_LABELS[device]} ไม่รองรับ {bias_label} "
+                f"— กรุณาเลือก Bias Method ที่รองรับ: {allowed}")
+    return None
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     errors: list[str] = []
+    combo_error = None
     result = None
     plot_a = plot_b = schematic = None
-    selected_preset = None
 
     if request.method == "POST":
         device = request.form.get("device", "jfet")
@@ -117,22 +129,30 @@ def index():
         preset = request.values.get("preset")
         if preset in PRESETS:
             device, bias, form = _form_from_preset(preset)
-            selected_preset = preset
         else:
             device = request.values.get("device", "jfet")
-            bias = request.values.get("bias", "self")
+            bias = request.values.get("bias", "")
+            if not bias:
+                bias = SUPPORTED.get(device, ("fixed",))[0]
             if device not in DEVICES:
-                device = "jfet"
-            if bias not in SUPPORTED[device]:
-                bias = SUPPORTED[device][0]
-            code = _preset_for(device, bias)
-            _, _, form = _form_from_preset(code)
+                form = {k: "" for k in ALL_FIELDS}
+                if bias not in BIAS_LABELS:
+                    bias = "self"
+            elif bias not in BIAS_LABELS or bias not in SUPPORTED[device]:
+                code = _preset_for(device, SUPPORTED[device][0])
+                _, _, form = _form_from_preset(code)
+                if bias not in BIAS_LABELS:
+                    bias = SUPPORTED[device][0]
+            else:
+                code = _preset_for(device, bias)
+                _, _, form = _form_from_preset(code)
 
-    if device not in DEVICES:
-        errors.append("ไม่รู้จักชนิด FET ที่เลือก")
-    elif bias not in SUPPORTED[device]:
-        errors.append(f"{DEVICE_LABELS[device]} ไม่รองรับ "
-                      f"{BIAS_LABELS.get(bias, bias)}")
+    combo_error = _combo_error(device, bias)
+    if combo_error is not None:
+        if device not in DEVICES:
+            device = "jfet"
+        if bias not in BIAS_LABELS:
+            bias = SUPPORTED[device][0]
     else:
         params: dict[str, float] = {}
         try:
@@ -154,16 +174,16 @@ def index():
         bias=bias,
         form=form,
         errors=errors,
+        combo_error=combo_error,
         result=result,
         plot_a=plot_a,
         plot_b=plot_b,
         schematic=schematic,
         devices=[(d, DEVICE_LABELS[d]) for d in DEVICES],
+        biases=list(BIASES),
         supported=SUPPORTED,
         bias_labels=BIAS_LABELS,
         device_labels=DEVICE_LABELS,
-        presets=PRESETS,
-        selected_preset=selected_preset,
         status_labels=STATUS_LABELS,
     )
 

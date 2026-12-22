@@ -123,3 +123,30 @@ def test_load_line_limits_include_negative_vdsq():
     assert q.vdsq_v < 0
     (xmin, xmax), _ = load_line_limits(params, q)
     assert xmin <= q.vdsq_v
+
+
+# ---- UI adjustments: Q annotation + guide lines ----
+
+from plotting import guide_segments, qpoint_annotation
+
+
+def test_qpoint_annotation_format():
+    q = solve_qpoint("jfet", "self", EE02)
+    assert qpoint_annotation(q, "vgs") == "Q (-2.00 V, 2.00 mA)"
+    assert qpoint_annotation(q, "vds") == "Q (9.00 V, 2.00 mA)"
+
+
+def test_cutoff_and_warning_annotation_prefix():
+    cut = solve_qpoint("emos", "fixed", dict(vdd=15.0, rd=2.0, rs=0.0, vg=1.0, vt=2.0, k=1.0))
+    warn = solve_qpoint("jfet", "self", dict(vdd=6.0, rd=2.0, rs=1.0, idss=8.0, vp=-4.0))
+    assert qpoint_annotation(cut, "vgs").startswith("Cutoff")
+    assert qpoint_annotation(warn, "vds").startswith("Candidate")
+
+
+def test_guide_segments_end_at_q():
+    segs = guide_segments((-4.2, 0.2), (0.0, 9.2), -2.0, 2.0)
+    assert len(segs) == 2
+    assert segs[0][0] == pytest.approx((-2.0, 0.0))
+    assert segs[0][1] == pytest.approx((-2.0, 2.0))
+    assert segs[1][0] == pytest.approx((-4.2, 2.0))
+    assert segs[1][1] == pytest.approx((-2.0, 2.0))
