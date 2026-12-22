@@ -7,10 +7,18 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="snowfall" aria-hidden="true">
+    <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
+    <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
+  </div>
+
   <header class="topbar">
     <div class="brand">
-      <h1>JFET Analyzer</h1>
-      <p>ENG29 2121 &middot; N-channel JFET Transfer &amp; Self-Bias</p>
+      <div class="brand-text">
+        <h1>JFET Analyzer</h1>
+        <p>ENG29 2121 &middot; N-channel JFET Transfer &amp; Self-Bias</p>
+      </div>
+      {% include "_holiday_decor.html" %}
     </div>
   </header>
 
@@ -108,6 +116,10 @@
 
   <footer>
     <p>ENG29 2121 &middot; Lab 05 &middot; Shockley model, DC ideal, N-channel JFET</p>
+    <div class="footer-scene" aria-hidden="true">
+      {% include "_holiday_decor.html" %}
+    </div>
+    <p class="holiday-footer">Merry Christmas &amp; Happy New Year ❄ 🎄 🎅</p>
   </footer>
 </body>
 </html>

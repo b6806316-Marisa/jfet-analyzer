@@ -7,7 +7,7 @@ Operating Status และข้อจำกัดของแบบจำลอ
 รันซ้ำได้ด้วย:
 
 ```bash
-python -m pytest -q          # 111 tests
+python -m pytest -q          # 115 tests
 python make_plots.py         # กราฟ PNG ใน outputs/
 python app.py                # เปิด http://127.0.0.1:5000
 ```
@@ -184,11 +184,11 @@ d-MOSFET channel ทึบ, e-MOSFET channel ขาด (normally-off), มี RD
 | ไฟล์ | จำนวน | ตรวจอะไร |
 |---|---|---|
 | `tests/test_fet.py` | 32 | EE01–EE09, node voltages, cutoff (รวม VGS = threshold), d-MOS VGS>0, JFET VGS>0 invalid, warning, sensitivity, validation, feedback ไม่ใช้ RS |
-| `tests/test_plotting.py` | 17 | Lab 05 plots + series ของกราฟ A/B ว่า Q อยู่บนสมการทั้งสอง + guide segments/ป้ายพิกัด Q + cutoff/warning label |
+| `tests/test_plotting.py` | 18 | Lab 05 plots + series ของกราฟ A/B ว่า Q อยู่บนสมการทั้งสอง + guide segments/ป้ายพิกัด Q + cutoff/warning label |
 | `tests/test_schematic.py` | 12 | SVG ต่อขา/อุปกรณ์ครบ, ground lead, rail VDD, ขั้ว VGG ตามเครื่องหมาย VG, ไม่มีค่า RG ที่แต่งขึ้น, แตกต่างตาม device/bias |
-| `tests/test_app.py` | 32 | Lab 05 `/lab5` (รวม tabs) + Lab 06 `/`: presets ทั้ง 9, EE02/EE03/EE07, warning, cutoff, error, sensitivity, กราฟ 2 รูป + schematic, dropdown + ข้อความเตือนกลางจอเมื่อเลือกคู่ไม่รองรับ |
+| `tests/test_app.py` | 35 | Lab 05 `/lab5` (รวม tabs) + Lab 06 `/`: presets ทั้ง 9, EE02/EE03/EE07, warning, cutoff, error, sensitivity, กราฟ 2 รูป + schematic, dropdown + ข้อความเตือนกลางจอเมื่อเลือกคู่ไม่รองรับ, ตัวเลือก EEXX คงค่าหลังกดคำนวณ |
 | `tests/test_jfet.py` | 18 | (Lab 05 เดิม) |
-| **รวม** | **111** | `python -m pytest -q` → 111 passed |
+| **รวม** | **115** | `python -m pytest -q` → 115 passed |
 
 ---
 

@@ -7,10 +7,18 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="snowfall" aria-hidden="true">
+    <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
+    <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
+  </div>
+
   <header class="topbar">
     <div class="brand">
-      <h1>FET Bias &amp; Q-Point Analyzer</h1>
-      <p>ENG29 2121 &middot; Lab 06 &middot; JFET &middot; d-MOSFET &middot; e-MOSFET &middot; N-channel DC Bias</p>
+      <div class="brand-text">
+        <h1>FET Bias &amp; Q-Point Analyzer</h1>
+        <p>ENG29 2121 &middot; Lab 06 &middot; JFET &middot; d-MOSFET &middot; e-MOSFET &middot; N-channel DC Bias</p>
+      </div>
+      {% include "_holiday_decor.html" %}
     </div>
   </header>
 
@@ -19,6 +27,15 @@
       <section class="card">
         <h2>Circuit &amp; Device Parameters</h2>
         <form method="post" autocomplete="off" id="analyzer-form">
+          <div class="row">
+            <label for="preset">ตัวอย่าง EE</label>
+            <select id="preset" name="preset">
+              <option value="">เลือกตัวอย่าง EE01–EE09</option>
+              {% for code in preset_codes %}
+              <option value="{{ code }}"{% if code == selected_preset %} selected{% endif %}>{{ preset_labels[code] }}</option>
+              {% endfor %}
+            </select>
+          </div>
           <div class="row">
             <label for="device">Device</label>
             <select id="device" name="device">
@@ -153,6 +170,10 @@
   <footer>
     <p>ENG29 2121 &middot; Lab 06 &middot; FET Bias &amp; Q-Point Analyzer &middot; N-channel DC ideal model
       &middot; <a href="/lab5">Lab 05 analyzer</a></p>
+    <div class="footer-scene" aria-hidden="true">
+      {% include "_holiday_decor.html" %}
+    </div>
+    <p class="holiday-footer">Merry Christmas &amp; Happy New Year ❄ 🎄 🎅</p>
   </footer>
 
   {% if combo_error %}
@@ -171,6 +192,7 @@
     const DEVICE_LABELS = {{ device_labels|tojson }};
     const deviceSel = document.getElementById("device");
     const biasSel = document.getElementById("bias");
+    const presetSel = document.getElementById("preset");
     let comboModal = document.getElementById("combo-modal");
 
     function hideComboWarning() {
@@ -234,12 +256,18 @@
     function onSelectionChange() {
       refreshFields();
       checkCombo();
+      if (presetSel) presetSel.value = "";
     }
 
     const existingClose = document.getElementById("combo-modal-close");
     if (existingClose) existingClose.addEventListener("click", hideComboWarning);
     deviceSel.addEventListener("change", onSelectionChange);
     biasSel.addEventListener("change", onSelectionChange);
+    if (presetSel) {
+      presetSel.addEventListener("change", function () {
+        if (presetSel.value) window.location.href = "/?preset=" + presetSel.value;
+      });
+    }
     refreshFields();
   </script>
 </body>

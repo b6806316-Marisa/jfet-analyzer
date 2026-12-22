@@ -134,7 +134,7 @@ jfet-analyzer/
 │   ├── design.md           # Design (Lab 05)
 │   └── validation.md       # Validation (Lab 05)
 ├── outputs/                # กราฟ PNG ตัวอย่าง
-├── tests/                  # pytest 111 tests
+├── tests/                  # pytest 115 tests
 └── requirements.txt
 ```
 
@@ -145,8 +145,8 @@ python -m pip install pytest   # dev dependency
 python -m pytest -q
 ```
 
-ผลปัจจุบัน: **111 passed** — `test_fet.py` (32), `test_app.py` (32),
-`test_jfet.py` (18), `test_plotting.py` (17), `test_schematic.py` (12)
+ผลปัจจุบัน: **115 passed** — `test_fet.py` (32), `test_app.py` (35),
+`test_jfet.py` (18), `test_plotting.py` (18), `test_schematic.py` (12)
 
 ## ขอบเขตแบบจำลอง
 

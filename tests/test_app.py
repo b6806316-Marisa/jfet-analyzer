@@ -274,3 +274,26 @@ def test_lab06_invalid_combo_shows_warning_on_get():
     assert b'class="modal-backdrop"' in r.data
     assert b'class="error"' in r.data
     assert b"data:image/png;base64," not in r.data
+
+
+# ---- EE preset picker ----
+
+def test_lab06_preset_selector_lists_all_examples():
+    r = client().get("/")
+    assert b'id="preset"' in r.data
+    for code in [f"EE0{i}" for i in range(1, 10)]:
+        assert f'value="{code}"'.encode() in r.data
+
+
+def test_lab06_preset_selector_marks_active_preset():
+    r = client().get("/?preset=EE04")
+    assert b'<option value="EE04" selected>' in r.data
+
+
+def test_lab06_preset_stays_selected_after_calculate():
+    r = client().post("/", data={
+        "preset": "EE02", "device": "jfet", "bias": "self", "vdd": "15",
+        "rd": "2", "rs": "1", "idss": "8", "vp": "-4",
+    })
+    assert r.status_code == 200
+    assert b'<option value="EE02" selected>' in r.data

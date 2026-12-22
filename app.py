@@ -66,6 +66,13 @@ FIELD_NAMES = {
 
 PRESETS = presets()
 
+SHORT_DEVICE = {"jfet": "JFET", "dmos": "d-MOSFET", "emos": "e-MOSFET"}
+SHORT_BIAS = {"fixed": "Fixed", "self": "Self", "divider": "Divider", "feedback": "Feedback"}
+PRESET_LABELS = {
+    code: f"{code} · {SHORT_DEVICE[p['device']]} · {SHORT_BIAS[p['bias']]}"
+    for code, p in PRESETS.items()
+}
+
 STATUS_LABELS = {
     "saturation": "Saturation — แบบจำลองใช้ได้ (MODEL_VALID)",
     "cutoff": "Cutoff (I_D = 0)",
@@ -120,14 +127,19 @@ def index():
     combo_error = None
     result = None
     plot_a = plot_b = schematic = None
+    selected_preset = None
 
     if request.method == "POST":
         device = request.form.get("device", "jfet")
         bias = request.form.get("bias", "self")
         form = {k: request.form.get(k, "") for k in ALL_FIELDS}
+        preset = request.form.get("preset")
+        if preset in PRESETS:
+            selected_preset = preset
     else:
         preset = request.values.get("preset")
         if preset in PRESETS:
+            selected_preset = preset
             device, bias, form = _form_from_preset(preset)
         else:
             device = request.values.get("device", "jfet")
@@ -185,6 +197,9 @@ def index():
         bias_labels=BIAS_LABELS,
         device_labels=DEVICE_LABELS,
         status_labels=STATUS_LABELS,
+        preset_codes=list(PRESETS),
+        preset_labels=PRESET_LABELS,
+        selected_preset=selected_preset,
     )
 
 
