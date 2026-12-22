@@ -3,111 +3,202 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JFET Analyzer — ENG29 2121</title>
+  <title>FET Bias &amp; Q-Point Analyzer — ENG29 2121 Lab 06</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>JFET Analyzer</h1>
-      <p>ENG29 2121 &middot; N-channel JFET Transfer &amp; Self-Bias</p>
+      <h1>FET Bias &amp; Q-Point Analyzer</h1>
+      <p>ENG29 2121 &middot; Lab 06 &middot; JFET &middot; d-MOSFET &middot; e-MOSFET &middot; N-channel DC Bias</p>
     </div>
   </header>
 
   <main class="layout">
-    <nav class="tabs" aria-label="Analysis mode">
-      <a class="tab{% if mode == 'transfer' %} active{% endif %}" href="/?mode=transfer">Transfer Curve</a>
-      <a class="tab{% if mode == 'self_bias' %} active{% endif %}" href="/?mode=self_bias">Self-Bias Q-point</a>
+    <nav class="presets" aria-label="Reference cases EE01-EE09">
+      <span class="presets-title">Reference cases</span>
+      {% for code, p in presets.items() %}
+      <a class="preset{% if selected_preset == code %} active{% endif %}"
+         href="/?preset={{ code }}"
+         title="{{ device_labels[p.device] }} &middot; {{ bias_labels[p.bias] }}">{{ code }}</a>
+      {% endfor %}
     </nav>
 
     <div class="columns">
       <section class="card">
-        <h2>Input Parameters</h2>
-        <form method="post" autocomplete="off">
-          <input type="hidden" name="mode" value="{{ mode }}">
-          {% if mode == 'transfer' %}
+        <h2>Circuit &amp; Device Parameters</h2>
+        <form method="post" autocomplete="off" id="analyzer-form">
           <div class="row">
-            <label for="idss">I<sub>DSS</sub> (mA)</label>
-            <input id="idss" name="idss" type="text" value="{{ form.idss }}">
+            <label for="device">Device</label>
+            <select id="device" name="device">
+              {% for d, label in devices %}
+              <option value="{{ d }}"{% if d == device %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
           </div>
           <div class="row">
-            <label for="vp">V<sub>P</sub> (V)</label>
-            <input id="vp" name="vp" type="text" value="{{ form.vp }}">
+            <label for="bias">Bias Method</label>
+            <select id="bias" name="bias">
+              {% for b in supported[device] %}
+              <option value="{{ b }}"{% if b == bias %} selected{% endif %}>{{ bias_labels[b] }}</option>
+              {% endfor %}
+            </select>
           </div>
-          <div class="row">
-            <label for="vgs">V<sub>GS</sub> (V)</label>
-            <input id="vgs" name="vgs" type="text" value="{{ form.vgs }}">
-          </div>
-          {% else %}
-          <div class="row">
+
+          <div class="row" data-devices="jfet dmos emos" data-biases="fixed self divider feedback">
             <label for="vdd">V<sub>DD</sub> (V)</label>
             <input id="vdd" name="vdd" type="text" value="{{ form.vdd }}">
           </div>
-          <div class="row">
+          <div class="row" data-devices="jfet dmos emos" data-biases="fixed self divider feedback">
             <label for="rd">R<sub>D</sub> (k&Omega;)</label>
             <input id="rd" name="rd" type="text" value="{{ form.rd }}">
           </div>
-          <div class="row">
+          <div class="row" data-devices="jfet dmos emos" data-biases="self divider">
             <label for="rs">R<sub>S</sub> (k&Omega;)</label>
             <input id="rs" name="rs" type="text" value="{{ form.rs }}">
           </div>
-          <div class="row">
+          <div class="row" data-devices="jfet dmos emos" data-biases="divider">
+            <label for="r1">R<sub>1</sub> (k&Omega;)</label>
+            <input id="r1" name="r1" type="text" value="{{ form.r1 }}">
+          </div>
+          <div class="row" data-devices="jfet dmos emos" data-biases="divider">
+            <label for="r2">R<sub>2</sub> (k&Omega;)</label>
+            <input id="r2" name="r2" type="text" value="{{ form.r2 }}">
+          </div>
+          <div class="row" data-devices="jfet dmos emos" data-biases="fixed">
+            <label for="vg">V<sub>G</sub> (V)</label>
+            <input id="vg" name="vg" type="text" value="{{ form.vg }}">
+          </div>
+          <div class="row" data-devices="jfet dmos" data-biases="fixed self divider">
             <label for="idss">I<sub>DSS</sub> (mA)</label>
             <input id="idss" name="idss" type="text" value="{{ form.idss }}">
           </div>
-          <div class="row">
-            <label for="vp">V<sub>P</sub> (V)</label>
+          <div class="row" data-devices="jfet dmos" data-biases="fixed self divider">
+            <label for="vp">V<sub>P</sub> = V<sub>GS(off)</sub> (V)</label>
             <input id="vp" name="vp" type="text" value="{{ form.vp }}">
           </div>
-          {% endif %}
-          <button type="submit" class="calc">Calculate</button>
+          <div class="row" data-devices="emos" data-biases="fixed divider feedback">
+            <label for="vt">V<sub>T</sub> (V)</label>
+            <input id="vt" name="vt" type="text" value="{{ form.vt }}">
+          </div>
+          <div class="row" data-devices="emos" data-biases="fixed divider feedback">
+            <label for="k">K (mA/V&sup2;)</label>
+            <input id="k" name="k" type="text" value="{{ form.k }}">
+          </div>
+
+          <button type="submit" class="calc">Calculate Q-Point</button>
         </form>
         {% if errors %}
         <ul class="error">
           {% for err in errors %}<li>{{ err }}</li>{% endfor %}
         </ul>
         {% endif %}
-        <p class="hint">หน่วย: กระแส mA &middot; ความต้านทาน k&Omega; &middot; แรงดัน V</p>
+        <p class="hint">หน่วย: กระแส mA &middot; ความต้านทาน k&Omega; &middot; แรงดัน V &middot; e-MOSFET K ใน mA/V&sup2;</p>
+        <p class="hint">JFET/d-MOSFET: I<sub>D</sub> = I<sub>DSS</sub>(1 &minus; V<sub>GS</sub>/V<sub>P</sub>)&sup2; &middot; e-MOSFET: I<sub>D</sub> = K(V<sub>GS</sub> &minus; V<sub>T</sub>)&sup2;</p>
       </section>
 
       <section class="card">
-        <h2>Results</h2>
-        {% if warning %}
-        <div class="warning">{{ warning }}</div>
+        <h2>Q-Point &amp; Operating Status</h2>
+        {% if result and result.warning %}
+        <div class="warning">{{ result.warning }}</div>
         {% endif %}
         {% if result %}
         <table class="result">
           <tbody>
-            <tr><th>I<sub>D</sub></th><td>{{ "%.2f"|format(result.id_mA) }} mA</td></tr>
-            <tr><th>V<sub>GS</sub></th><td>{{ "%.2f"|format(result.vgs_v) }} V</td></tr>
-            {% if mode == 'self_bias' %}
-            <tr><th>V<sub>DS</sub></th><td>{{ "%.2f"|format(result.vds_v) }} V</td></tr>
+            <tr><th>Device</th><td>{{ device_labels[result.device] }}</td></tr>
+            <tr><th>Bias method</th><td>{{ bias_labels[result.bias] }}</td></tr>
+            <tr><th>I<sub>DQ</sub></th><td>{{ "%.2f"|format(result.idq_mA) }} mA</td></tr>
+            <tr><th>V<sub>GSQ</sub></th><td>{{ "%.2f"|format(result.vgsq_v) }} V</td></tr>
+            <tr><th>V<sub>DSQ</sub></th><td>{{ "%.2f"|format(result.vdsq_v) }} V</td></tr>
+            <tr><th>V<sub>G</sub></th><td>{{ "%.2f"|format(result.vg_v) }} V</td></tr>
+            <tr><th>V<sub>S</sub></th><td>{{ "%.2f"|format(result.vs_v) }} V</td></tr>
+            <tr><th>V<sub>D</sub></th><td>{{ "%.2f"|format(result.vd_v) }} V</td></tr>
             <tr>
-              <th>Region</th>
-              <td>
-                {% if result.saturated %}Saturation (valid){% else %}Not valid — model not applicable{% endif %}
-              </td>
+              <th>Operating status</th>
+              <td><span class="badge {{ result.status }}">{{ status_labels[result.status] }}</span></td>
             </tr>
-            {% else %}
-            <tr>
-              <th>Status</th>
-              <td>{% if result.status == 'cutoff' %}Cutoff (I<sub>D</sub> = 0){% else %}Shockley model (valid){% endif %}</td>
-            </tr>
-            {% endif %}
           </tbody>
         </table>
+
+        <div class="equations">
+          <h3>Why this Q-point</h3>
+          <p><strong>Device transfer:</strong> <code>{{ result.equation }}</code></p>
+          <p><strong>Bias relation:</strong> <code>{{ result.relation }}</code></p>
+          <p><strong>Node voltages:</strong> <code>V<sub>S</sub> = I<sub>D</sub>&middot;R<sub>S</sub>, V<sub>D</sub> = V<sub>DD</sub> &minus; I<sub>D</sub>&middot;R<sub>D</sub>, V<sub>DS</sub> = V<sub>D</sub> &minus; V<sub>S</sub></code></p>
+          <p class="region"><strong>Region check:</strong> {{ result.region_note }}</p>
+          {% for note in result.notes %}<p class="note">{{ note }}</p>{% endfor %}
+        </div>
         {% else %}
-        <p class="muted">กรอกค่าแล้วกด Calculate</p>
-        {% endif %}
-        {% if plot %}
-        <img class="plot" src="{{ plot }}" alt="ID vs VGS graph">
+        <p class="muted">กรอกค่าแล้วกด Calculate Q-Point</p>
         {% endif %}
       </section>
     </div>
+
+    {% if plot_a or plot_b %}
+    <div class="columns">
+      {% if plot_a %}
+      <section class="card">
+        <h2>A &middot; Transfer Characteristic &times; Bias Line</h2>
+        <img class="plot" src="{{ plot_a }}" alt="Device transfer characteristic and bias line with Q-point">
+      </section>
+      {% endif %}
+      {% if plot_b %}
+      <section class="card">
+        <h2>B &middot; DC Drain Load Line</h2>
+        <img class="plot" src="{{ plot_b }}" alt="DC drain load line with Q-point">
+      </section>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if schematic %}
+    <section class="card schematic-card">
+      <h2>Bias Circuit Schematic</h2>
+      <div class="schematic">{{ schematic|safe }}</div>
+    </section>
+    {% endif %}
   </main>
 
   <footer>
-    <p>ENG29 2121 &middot; Lab 05 &middot; Shockley model, DC ideal, N-channel JFET</p>
+    <p>ENG29 2121 &middot; Lab 06 &middot; FET Bias &amp; Q-Point Analyzer &middot; N-channel DC ideal model
+      &middot; <a href="/lab5">Lab 05 analyzer</a></p>
   </footer>
+
+  <script>
+    const SUPPORTED = {{ supported|tojson }};
+    const BIAS_LABELS = {{ bias_labels|tojson }};
+    const deviceSel = document.getElementById("device");
+    const biasSel = document.getElementById("bias");
+
+    function refreshBiasOptions() {
+      const dev = deviceSel.value;
+      const allowed = SUPPORTED[dev] || [];
+      const current = biasSel.value;
+      biasSel.innerHTML = "";
+      allowed.forEach(function (b) {
+        const o = document.createElement("option");
+        o.value = b;
+        o.textContent = BIAS_LABELS[b];
+        if (b === current) o.selected = true;
+        biasSel.appendChild(o);
+      });
+      if (!allowed.includes(current) && allowed.length) biasSel.value = allowed[0];
+    }
+
+    function refreshFields() {
+      const dev = deviceSel.value;
+      const bias = biasSel.value;
+      document.querySelectorAll("[data-devices]").forEach(function (el) {
+        const devs = el.dataset.devices.split(" ");
+        const biases = el.dataset.biases.split(" ");
+        el.hidden = !(devs.includes(dev) && biases.includes(bias));
+      });
+    }
+
+    deviceSel.addEventListener("change", function () { refreshBiasOptions(); refreshFields(); });
+    biasSel.addEventListener("change", refreshFields);
+    refreshBiasOptions();
+    refreshFields();
+  </script>
 </body>
 </html>

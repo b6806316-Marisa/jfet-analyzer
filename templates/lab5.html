@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JFET Analyzer — ENG29 2121</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>JFET Analyzer</h1>
+      <p>ENG29 2121 &middot; N-channel JFET Transfer &amp; Self-Bias</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <nav class="tabs" aria-label="Analysis mode">
+      <a class="tab{% if mode == 'transfer' %} active{% endif %}" href="/?mode=transfer">Transfer Curve</a>
+      <a class="tab{% if mode == 'self_bias' %} active{% endif %}" href="/?mode=self_bias">Self-Bias Q-point</a>
+    </nav>
+
+    <div class="columns">
+      <section class="card">
+        <h2>Input Parameters</h2>
+        <form method="post" autocomplete="off">
+          <input type="hidden" name="mode" value="{{ mode }}">
+          {% if mode == 'transfer' %}
+          <div class="row">
+            <label for="idss">I<sub>DSS</sub> (mA)</label>
+            <input id="idss" name="idss" type="text" value="{{ form.idss }}">
+          </div>
+          <div class="row">
+            <label for="vp">V<sub>P</sub> (V)</label>
+            <input id="vp" name="vp" type="text" value="{{ form.vp }}">
+          </div>
+          <div class="row">
+            <label for="vgs">V<sub>GS</sub> (V)</label>
+            <input id="vgs" name="vgs" type="text" value="{{ form.vgs }}">
+          </div>
+          {% else %}
+          <div class="row">
+            <label for="vdd">V<sub>DD</sub> (V)</label>
+            <input id="vdd" name="vdd" type="text" value="{{ form.vdd }}">
+          </div>
+          <div class="row">
+            <label for="rd">R<sub>D</sub> (k&Omega;)</label>
+            <input id="rd" name="rd" type="text" value="{{ form.rd }}">
+          </div>
+          <div class="row">
+            <label for="rs">R<sub>S</sub> (k&Omega;)</label>
+            <input id="rs" name="rs" type="text" value="{{ form.rs }}">
+          </div>
+          <div class="row">
+            <label for="idss">I<sub>DSS</sub> (mA)</label>
+            <input id="idss" name="idss" type="text" value="{{ form.idss }}">
+          </div>
+          <div class="row">
+            <label for="vp">V<sub>P</sub> (V)</label>
+            <input id="vp" name="vp" type="text" value="{{ form.vp }}">
+          </div>
+          {% endif %}
+          <button type="submit" class="calc">Calculate</button>
+        </form>
+        {% if errors %}
+        <ul class="error">
+          {% for err in errors %}<li>{{ err }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <p class="hint">หน่วย: กระแส mA &middot; ความต้านทาน k&Omega; &middot; แรงดัน V</p>
+      </section>
+
+      <section class="card">
+        <h2>Results</h2>
+        {% if warning %}
+        <div class="warning">{{ warning }}</div>
+        {% endif %}
+        {% if result %}
+        <table class="result">
+          <tbody>
+            <tr><th>I<sub>D</sub></th><td>{{ "%.2f"|format(result.id_mA) }} mA</td></tr>
+            <tr><th>V<sub>GS</sub></th><td>{{ "%.2f"|format(result.vgs_v) }} V</td></tr>
+            {% if mode == 'self_bias' %}
+            <tr><th>V<sub>DS</sub></th><td>{{ "%.2f"|format(result.vds_v) }} V</td></tr>
+            <tr>
+              <th>Region</th>
+              <td>
+                {% if result.saturated %}Saturation (valid){% else %}Not valid — model not applicable{% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <th>Status</th>
+              <td>{% if result.status == 'cutoff' %}Cutoff (I<sub>D</sub> = 0){% else %}Shockley model (valid){% endif %}</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="muted">กรอกค่าแล้วกด Calculate</p>
+        {% endif %}
+        {% if plot %}
+        <img class="plot" src="{{ plot }}" alt="ID vs VGS graph">
+        {% endif %}
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>ENG29 2121 &middot; Lab 05 &middot; Shockley model, DC ideal, N-channel JFET</p>
+  </footer>
+</body>
+</html>

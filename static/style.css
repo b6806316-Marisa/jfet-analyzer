@@ -193,3 +193,107 @@ footer {
 @media (max-width: 760px) {
   .columns { grid-template-columns: 1fr; }
 }
+
+
+/* ---- Lab 06 ---- */
+
+[hidden] { display: none !important; }
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0 0;
+}
+
+.presets-title {
+  font-weight: 700;
+  color: var(--navy);
+  margin-right: 4px;
+}
+
+.preset {
+  padding: 5px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.preset:hover { border-color: var(--teal); color: var(--teal); }
+
+.preset.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.row select {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+.row select:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.badge.saturation { background: #e3f5ef; color: #056159; }
+.badge.cutoff { background: #e8eef5; color: #3b5670; }
+.badge.warning { background: #fff0e0; color: #8a4a1c; }
+
+.equations {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.equations h3 {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  color: var(--navy);
+}
+
+.equations p {
+  margin: 6px 0;
+  font-size: 0.9rem;
+}
+
+.equations code {
+  background: #f1f6fa;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.86rem;
+}
+
+.equations .region { color: var(--muted); }
+.equations .note { color: var(--muted); font-style: italic; }
+
+.schematic-card { margin-top: 16px; }
+
+.schematic svg {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  margin: 0 auto;
+}
+
+footer a { color: var(--teal); }
