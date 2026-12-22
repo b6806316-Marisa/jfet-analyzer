@@ -14,6 +14,9 @@ SOURCE_Y = 260
 GATE_Y = 205
 GATE_PLATE_X = 140
 GATE_NODE_X = 90
+RES_HALF = 22
+RG_CENTER_Y = 255
+R2_CENTER_Y = 265
 
 INK = "#17344b"
 WARM = "#a65a2c"
@@ -50,7 +53,7 @@ def _text(x, y, s, anchor="middle", size=12, color=INK, weight="normal") -> str:
 
 
 def _resistor_v(x, y_center, label, value, label_anchor="start") -> str:
-    top, bottom = y_center - 22, y_center + 22
+    top, bottom = y_center - RES_HALF, y_center + RES_HALF
     dx = 14 if label_anchor == "start" else -14
     return "".join([
         f'<rect x="{x - 8}" y="{top}" width="16" height="44" rx="2" '
@@ -80,7 +83,7 @@ def _ground(x, y) -> str:
 
 def _vdd_rail(vdd) -> str:
     return "".join([
-        _line(DEV_X, RAIL_Y, 470, RAIL_Y),
+        _line(40, RAIL_Y, 470, RAIL_Y),
         _text(400, RAIL_Y - 12, f"VDD = {_fmt(vdd)} V", weight="bold"),
     ])
 
@@ -112,7 +115,7 @@ def _device(device: str) -> str:
 
     parts.append(_text(232, 196, DEVICE_TEXT[device], anchor="start",
                        weight="bold", color=TEAL))
-    parts.append(_text(DEV_X + 12, DRAIN_Y - 4, "D", anchor="start", size=11))
+    parts.append(_text(DEV_X + 12, DRAIN_Y + 16, "D", anchor="start", size=11))
     parts.append(_text(DEV_X + 12, SOURCE_Y + 14, "S", anchor="start", size=11))
     parts.append(_text(118, GATE_Y - 8, "G", anchor="end", size=11))
     return "".join(parts)
@@ -130,16 +133,16 @@ def _gate_network(device: str, bias: str, params: dict) -> str:
         parts.append(_ground(55, 275))
         parts.append(_text(55, 226, f"VGG = {_fmt(vg)} V", size=11))
     elif bias == "self":
-        parts.append(_resistor_v(GATE_NODE_X, 255, "RG", params.get("rg", 1000)))
-        parts.append(_ground(GATE_NODE_X, 310))
+        parts.append(_resistor_v(GATE_NODE_X, RG_CENTER_Y, "RG", params.get("rg", 1000)))
+        parts.append(_ground(GATE_NODE_X, RG_CENTER_Y + RES_HALF))
     elif bias == "divider":
         parts.append(_line(GATE_NODE_X, RAIL_Y, GATE_NODE_X, 108))
         parts.append(_resistor_v(GATE_NODE_X, 130, "R1", params.get("r1", 0)))
         parts.append(_line(GATE_NODE_X, 152, GATE_NODE_X, GATE_Y))
         parts.append(_dot(GATE_NODE_X, GATE_Y))
         parts.append(_line(GATE_NODE_X, GATE_Y, GATE_NODE_X, 243))
-        parts.append(_resistor_v(GATE_NODE_X, 265, "R2", params.get("r2", 0)))
-        parts.append(_ground(GATE_NODE_X, 310))
+        parts.append(_resistor_v(GATE_NODE_X, R2_CENTER_Y, "R2", params.get("r2", 0)))
+        parts.append(_ground(GATE_NODE_X, R2_CENTER_Y + RES_HALF))
         parts.append(_text(GATE_NODE_X - 16, GATE_Y + 4, "VG",
                            anchor="end", size=11, color=WARM))
     elif bias == "feedback":
@@ -169,7 +172,7 @@ def _source_network(bias: str, params: dict) -> str:
         return "".join([
             _line(DEV_X, SOURCE_Y, DEV_X, 278),
             _resistor_v(DEV_X, 300, "RS", params.get("rs", 0)),
-            _ground(DEV_X, 322),
+            _ground(DEV_X, 300 + RES_HALF),
         ])
     return "".join([
         _line(DEV_X, SOURCE_Y, DEV_X, 330),

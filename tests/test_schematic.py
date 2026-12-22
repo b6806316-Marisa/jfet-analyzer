@@ -38,3 +38,26 @@ def test_schematic_shows_component_values():
 def test_schematic_gate_source_drain_terminals_present():
     svg = schematic_svg("jfet", "self", dict(vdd=15, rd=2, rs=1))
     assert "G" in svg and "D" in svg and "S" in svg
+
+
+def test_self_bias_rg_ground_lead_touches_resistor():
+    import schematic
+    svg = schematic_svg("jfet", "self", dict(vdd=15, rd=2, rs=1))
+    bottom = schematic.RG_CENTER_Y + schematic.RES_HALF
+    assert f'x1="{schematic.GATE_NODE_X}" y1="{bottom}"' in svg
+
+
+def test_divider_r2_ground_lead_touches_resistor():
+    import schematic
+    svg = schematic_svg("jfet", "divider",
+                        dict(vdd=15, rd=1, rs=1, r1=400, r2=100))
+    bottom = schematic.R2_CENTER_Y + schematic.RES_HALF
+    assert f'x1="{schematic.GATE_NODE_X}" y1="{bottom}"' in svg
+
+
+def test_divider_r1_connects_to_vdd_rail():
+    import schematic
+    svg = schematic_svg("jfet", "divider",
+                        dict(vdd=15, rd=1, rs=1, r1=400, r2=100))
+    assert (f'x1="40" y1="{schematic.RAIL_Y}" '
+            f'x2="470" y2="{schematic.RAIL_Y}"') in svg
