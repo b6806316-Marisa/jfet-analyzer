@@ -150,3 +150,9 @@ def test_guide_segments_end_at_q():
     assert segs[0][1] == pytest.approx((-2.0, 2.0))
     assert segs[1][0] == pytest.approx((-4.2, 2.0))
     assert segs[1][1] == pytest.approx((-2.0, 2.0))
+
+
+def test_guide_segments_right_starts_at_right_axis():
+    segs = guide_segments((-4.2, 0.2), (0.0, 9.2), -2.0, 2.0, side="right")
+    assert segs[1][0] == pytest.approx((0.2, 2.0))
+    assert segs[1][1] == pytest.approx((-2.0, 2.0))

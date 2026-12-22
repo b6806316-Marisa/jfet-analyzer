@@ -145,11 +145,13 @@ def transfer_bias_plot_png(device: str, params: dict, q: QResult) -> str:
 
     ax.scatter([s["q"][0]], [s["q"][1]], color="#103658", zorder=5, s=55,
                label=qpoint_label(q))
-    _draw_guides(ax, s["xlim"], s["ylim"], s["q"][0], s["q"][1])
+    _draw_guides(ax, s["xlim"], s["ylim"], s["q"][0], s["q"][1], side="right")
     _annotate_q(ax, qpoint_annotation(q, "vgs"), s["q"][0], s["q"][1])
 
     ax.set_xlabel("$V_{GS}$ (V)")
     ax.set_ylabel("$I_D$ (mA)")
+    ax.yaxis.tick_right()
+    ax.yaxis.set_label_position("right")
     ax.set_title("Transfer Characteristic × Bias Line")
     ax.grid(True, alpha=0.3)
     ax.set_xlim(*s["xlim"])
@@ -180,16 +182,21 @@ def qpoint_annotation(q: QResult, axis: str) -> str:
     return f"{_qpoint_prefix(q)} ({x:.2f} V, {q.idq_mA:.2f} mA)"
 
 
-def guide_segments(xlim, ylim, xq, yq):
-    """Dashed guides from each axis to the Q-point."""
+def guide_segments(xlim, ylim, xq, yq, side="left"):
+    """Dashed guides from each axis to the Q-point.
+
+    side='left' starts the horizontal guide at the left axis (default);
+    side='right' starts it at the right-hand y-axis.
+    """
+    x_start = xlim[0] if side == "left" else xlim[1]
     return [
         ((xq, ylim[0]), (xq, yq)),
-        ((xlim[0], yq), (xq, yq)),
+        ((x_start, yq), (xq, yq)),
     ]
 
 
-def _draw_guides(ax, xlim, ylim, xq, yq) -> None:
-    for (gx1, gy1), (gx2, gy2) in guide_segments(xlim, ylim, xq, yq):
+def _draw_guides(ax, xlim, ylim, xq, yq, side="left") -> None:
+    for (gx1, gy1), (gx2, gy2) in guide_segments(xlim, ylim, xq, yq, side=side):
         ax.plot([gx1, gx2], [gy1, gy2], "--", color="#8aa4b8", linewidth=1.2,
                 zorder=2)
 
