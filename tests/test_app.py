@@ -205,3 +205,35 @@ def test_lab06_rs_sensitivity_changes_result():
         "rs": "2", "idss": "8", "vp": "-4",
     })
     assert r1.data != r2.data
+
+
+# ---- final review fixes ----
+
+def test_lab5_tabs_link_to_lab5():
+    r = client().get("/lab5")
+    assert b'href="/lab5?mode=self_bias"' in r.data
+    assert b'href="/lab5?mode=transfer"' in r.data
+
+
+def test_lab5_self_bias_mode_get():
+    r = client().get("/lab5?mode=self_bias")
+    assert r.status_code == 200
+    assert b'name="mode" value="self_bias"' in r.data
+
+
+def test_lab06_huge_input_shows_error_not_crash():
+    r = client().post("/", data={
+        "device": "emos", "bias": "fixed", "vdd": "15", "rd": "2",
+        "vg": "1e200", "vt": "2", "k": "1",
+    })
+    assert r.status_code == 200
+    assert b'class="error"' in r.data
+
+
+def test_lab06_blank_field_shows_error():
+    r = client().post("/", data={
+        "device": "jfet", "bias": "self", "vdd": "", "rd": "2",
+        "rs": "1", "idss": "8", "vp": "-4",
+    })
+    assert r.status_code == 200
+    assert b'class="error"' in r.data

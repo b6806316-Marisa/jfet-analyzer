@@ -143,9 +143,8 @@ def transfer_bias_plot_png(device: str, params: dict, q: QResult) -> str:
         ax.axvline(s["vertical"], linestyle="--", color="#a65a2c",
                    linewidth=1.8, label=BIAS_LABELS[q.bias] + " line")
 
-    label = "Q-point" if q.status == "saturation" else "Candidate point (not a valid Q)"
     ax.scatter([s["q"][0]], [s["q"][1]], color="#103658", zorder=5, s=55,
-               label=label)
+               label=qpoint_label(q))
 
     ax.set_xlabel("$V_{GS}$ (V)")
     ax.set_ylabel("$I_D$ (mA)")
@@ -157,11 +156,28 @@ def transfer_bias_plot_png(device: str, params: dict, q: QResult) -> str:
     return _to_data_uri(fig)
 
 
+def qpoint_label(q: QResult) -> str:
+    if q.status == "saturation":
+        return "Q-point"
+    if q.status == "cutoff":
+        return "Cutoff point (I_D = 0)"
+    return "Candidate point (model not applicable)"
+
+
 def load_line_series(params: dict, q: QResult) -> tuple[tuple[float, float],
                                                        tuple[float, float]]:
     """Drain load line endpoints: (0, VDD/(RD+RS)) and (VDD, 0)."""
-    total = params["rd"] + params.get("rs", 0.0)
+    rs = params.get("rs", 0.0) if q.bias in ("self", "divider") else 0.0
+    total = params["rd"] + rs
     return (0.0, params["vdd"] / total), (params["vdd"], 0.0)
+
+
+def load_line_limits(params: dict, q: QResult) -> tuple[tuple[float, float],
+                                                         tuple[float, float]]:
+    (_, y0), _ = load_line_series(params, q)
+    xlim = (min(0.0, q.vdsq_v * 1.05), params["vdd"] * 1.02)
+    ylim = (min(0.0, q.idq_mA * 1.1), max(y0, q.idq_mA) * 1.15)
+    return xlim, ylim
 
 
 def load_line_plot_png(params: dict, q: QResult) -> str:
@@ -170,15 +186,14 @@ def load_line_plot_png(params: dict, q: QResult) -> str:
 
     ax.plot([x0, x1], [y0, y1], color="#4d7fa9", linewidth=2.2,
             label="DC drain load line")
-    label = "Q-point" if q.status == "saturation" else "Candidate point (not a valid Q)"
     ax.scatter([q.vdsq_v], [q.idq_mA], color="#103658", zorder=5, s=55,
-               label=label)
+               label=qpoint_label(q))
 
     ax.set_xlabel("$V_{DS}$ (V)")
     ax.set_ylabel("$I_D$ (mA)")
     ax.set_title("DC Drain Load Line")
     ax.grid(True, alpha=0.3)
-    ax.set_xlim(0, params["vdd"] * 1.02)
-    ax.set_ylim(0, max(y0, q.idq_mA) * 1.15)
+    ax.set_xlim(*load_line_limits(params, q)[0])
+    ax.set_ylim(*load_line_limits(params, q)[1])
     ax.legend(fontsize=8)
     return _to_data_uri(fig)

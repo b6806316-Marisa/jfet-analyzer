@@ -206,7 +206,7 @@ def solve_qpoint(device: str, bias: str, params: dict) -> QResult:
             f"VGSQ = {vgsq:.3f} V > 0: JFET N-channel จะ forward-bias "
             "gate–channel จึงไม่ใช่ขอบเขตของแบบจำลองนี้")
 
-    rs = params.get("rs", 0.0) if bias != "fixed" else 0.0
+    rs = params.get("rs", 0.0) if bias in ("self", "divider") else 0.0
     vs = idq * rs
     vd = params["vdd"] - idq * params["rd"]
     vds = vd - vs

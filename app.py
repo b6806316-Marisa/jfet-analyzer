@@ -145,6 +145,8 @@ def index():
             schematic = schematic_svg(device, bias, params)
         except InputError as exc:
             errors.append(str(exc))
+        except OverflowError:
+            errors.append("ค่าที่คำนวณได้เกินขอบเขตตัวเลข (ลองใช้ค่าที่เล็กลง)")
 
     return render_template(
         "index.html",
@@ -210,8 +212,8 @@ def lab5():
                 }
                 warning = q.warning
                 plot = self_bias_plot_png(idss, vp, rs, q)
-        except (InputError, JfetInputError) as exc:
-            errors.append(str(exc))
+        except (InputError, JfetInputError, OverflowError) as exc:
+            errors.append(str(exc) if str(exc) else "ค่าที่คำนวณได้เกินขอบเขตตัวเลข")
 
     return render_template(
         "lab5.html",

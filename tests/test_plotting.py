@@ -92,3 +92,34 @@ def test_emos_transfer_series_uses_square_law_domain():
     xs = [p[0] for p in s["curve"]]
     assert min(xs) == pytest.approx(2.0)
     assert max(xs) > 4.0
+
+
+# ---- final review fixes ----
+
+from fet import solve_qpoint as _sq
+from plotting import load_line_limits, load_line_series as _lls, qpoint_label
+
+
+def test_load_line_series_ignores_rs_for_fixed():
+    params = dict(vdd=15.0, rd=2.0, rs=5.0, vg=-2.0, idss=8.0, vp=-4.0)
+    q = _sq("jfet", "fixed", params)
+    (x0, y0), (x1, y1) = _lls(params, q)
+    assert (x0, y0) == pytest.approx((0.0, 7.5))
+    assert (x1, y1) == pytest.approx((15.0, 0.0))
+
+
+def test_qpoint_label_distinguishes_cutoff_and_warning():
+    cut = _sq("emos", "fixed", dict(vdd=15.0, rd=2.0, rs=0.0, vg=1.0, vt=2.0, k=1.0))
+    warn = _sq("jfet", "self", dict(vdd=6.0, rd=2.0, rs=1.0, idss=8.0, vp=-4.0))
+    sat = _sq("jfet", "self", EE02)
+    assert "Cutoff" in qpoint_label(cut)
+    assert "not applicable" in qpoint_label(warn)
+    assert qpoint_label(sat) == "Q-point"
+
+
+def test_load_line_limits_include_negative_vdsq():
+    params = dict(vdd=5.0, rd=2.0, rs=0.0, vg=4.0, vt=2.0, k=1.0)
+    q = _sq("emos", "fixed", params)
+    assert q.vdsq_v < 0
+    (xmin, xmax), _ = load_line_limits(params, q)
+    assert xmin <= q.vdsq_v

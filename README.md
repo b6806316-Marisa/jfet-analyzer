@@ -117,7 +117,7 @@ jfet-analyzer/
 ├── docs/
 │   ├── design-lab06.md     # Design ที่อนุมัติแล้ว (Lab 06)
 │   ├── validation-lab06.md # หลักฐาน Coverage/Equations/Graphs/Sensitivity/Limits (Lab 06)
-│   ├── screenshots/        # ภาพหน้าเว็บจริง EE02-EE09 + warning/cutoff/invalid
+│   ├── screenshots/        # ภาพหน้าเว็บจริง (EE02, EE03, EE04, EE06, EE07, EE09 + warning/cutoff/invalid)
 │   ├── ideas.md            # Before AI + AI Review (Lab 05)
 │   ├── design.md           # Design (Lab 05)
 │   └── validation.md       # Validation (Lab 05)

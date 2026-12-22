@@ -55,20 +55,21 @@ def _text(x, y, s, anchor="middle", size=12, color=INK, weight="normal") -> str:
 def _resistor_v(x, y_center, label, value, label_anchor="start") -> str:
     top, bottom = y_center - RES_HALF, y_center + RES_HALF
     dx = 14 if label_anchor == "start" else -14
+    text = label if value is None else f"{label} {_fmt(value)}"
     return "".join([
         f'<rect x="{x - 8}" y="{top}" width="16" height="44" rx="2" '
         f'fill="#ffffff" stroke="{INK}" stroke-width="2"/>',
-        _text(x + dx, y_center + 4, f"{label} {_fmt(value)}",
-              anchor=label_anchor),
+        _text(x + dx, y_center + 4, text, anchor=label_anchor),
     ])
 
 
 def _resistor_h(x_center, y, label, value) -> str:
     left, right = x_center - 22, x_center + 22
+    text = label if value is None else f"{label} {_fmt(value)}"
     return "".join([
         f'<rect x="{left}" y="{y - 8}" width="44" height="16" rx="2" '
         f'fill="#ffffff" stroke="{INK}" stroke-width="2"/>',
-        _text(x_center, y - 14, f"{label} {_fmt(value)}"),
+        _text(x_center, y - 14, text),
     ])
 
 
@@ -127,13 +128,19 @@ def _gate_network(device: str, bias: str, params: dict) -> str:
         vg = params.get("vg", 0.0)
         parts.append(_line(GATE_NODE_X, GATE_Y, 55, GATE_Y))
         parts.append(_line(55, GATE_Y, 55, 240))
-        parts.append(_line(33, 240, 77, 240, width=2.6))
-        parts.append(_line(43, 249, 67, 249, width=2.6))
+        if vg >= 0:
+            long_y, short_y = 240, 249
+        else:
+            long_y, short_y = 249, 240
+        parts.append(_line(33, long_y, 77, long_y, width=2.6))
+        parts.append(_line(43, short_y, 67, short_y, width=2.6))
+        parts.append(_text(27, long_y + 4, "+", anchor="end", size=12, color=WARM))
+        parts.append(_text(27, short_y + 4, "−", anchor="end", size=12, color=WARM))
         parts.append(_line(55, 249, 55, 275))
         parts.append(_ground(55, 275))
         parts.append(_text(55, 226, f"VGG = {_fmt(vg)} V", size=11))
     elif bias == "self":
-        parts.append(_resistor_v(GATE_NODE_X, RG_CENTER_Y, "RG", params.get("rg", 1000)))
+        parts.append(_resistor_v(GATE_NODE_X, RG_CENTER_Y, "RG", None))
         parts.append(_ground(GATE_NODE_X, RG_CENTER_Y + RES_HALF))
     elif bias == "divider":
         parts.append(_line(GATE_NODE_X, RAIL_Y, GATE_NODE_X, 108))
@@ -149,7 +156,7 @@ def _gate_network(device: str, bias: str, params: dict) -> str:
         parts.append(_line(GATE_NODE_X, GATE_Y, 40, GATE_Y))
         parts.append(_line(40, GATE_Y, 40, DRAIN_Y))
         parts.append(_line(40, DRAIN_Y, 83, DRAIN_Y))
-        parts.append(_resistor_h(105, DRAIN_Y, "RG", params.get("rg", 1000)))
+        parts.append(_resistor_h(105, DRAIN_Y, "RG", None))
         parts.append(_line(127, DRAIN_Y, DEV_X, DRAIN_Y))
         parts.append(_dot(DEV_X, DRAIN_Y))
         parts.append(_text(105, DRAIN_Y + 26, "IG ≈ 0 → VG = VD",

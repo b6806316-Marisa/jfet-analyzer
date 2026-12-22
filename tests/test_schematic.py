@@ -61,3 +61,23 @@ def test_divider_r1_connects_to_vdd_rail():
                         dict(vdd=15, rd=1, rs=1, r1=400, r2=100))
     assert (f'x1="40" y1="{schematic.RAIL_Y}" '
             f'x2="470" y2="{schematic.RAIL_Y}"') in svg
+
+
+# ---- final review fixes ----
+
+def test_negative_vg_battery_polarity():
+    svg = schematic_svg("jfet", "fixed", dict(vdd=15, rd=2, vg=-2))
+    assert 'x1="33" y1="249" x2="77" y2="249"' in svg
+    assert 'x1="43" y1="240" x2="67" y2="240"' in svg
+
+
+def test_positive_vg_battery_polarity():
+    svg = schematic_svg("emos", "fixed", dict(vdd=15, rd=2, vg=4))
+    assert 'x1="33" y1="240" x2="77" y2="240"' in svg
+    assert 'x1="43" y1="249" x2="67" y2="249"' in svg
+
+
+def test_rg_label_has_no_invented_value():
+    svg = schematic_svg("jfet", "self", dict(vdd=15, rd=2, rs=1))
+    assert "RG 1000" not in svg
+    assert "RG" in svg

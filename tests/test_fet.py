@@ -87,3 +87,60 @@ def test_bias_relation_divider():
 def test_presets_cover_nine_cases():
     p = presets()
     assert set(p) == {f"EE0{i}" for i in range(1, 10)}
+
+
+# ---- final review fixes ----
+
+def test_feedback_ignores_rs():
+    q = solve_qpoint("emos", "feedback",
+                     dict(vdd=12, rd=2, rs=1, vt=2, k=1))
+    assert q.vgsq_v == pytest.approx(4.0)
+    assert q.vdsq_v == pytest.approx(4.0)
+    assert q.vs_v == pytest.approx(0.0)
+
+
+def test_cutoff_at_threshold():
+    q = solve_qpoint("jfet", "fixed",
+                     dict(vdd=15, rd=2, rs=0, vg=-4, idss=8, vp=-4))
+    assert q.idq_mA == 0.0 and q.status == "cutoff"
+    q = solve_qpoint("emos", "fixed",
+                     dict(vdd=15, rd=2, rs=0, vg=2, vt=2, k=1))
+    assert q.idq_mA == 0.0 and q.status == "cutoff"
+    q = solve_qpoint("emos", "divider",
+                     dict(vdd=15, rd=2, rs=1, r1=650, r2=100, vt=2, k=1))
+    assert q.idq_mA == 0.0 and q.status == "cutoff"
+
+
+def test_jfet_divider_positive_root_invalid():
+    with pytest.raises(InputError):
+        solve_qpoint("jfet", "divider",
+                     dict(vdd=15, rd=1, rs=1, r1=100, r2=900, idss=8, vp=-4))
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_preset_node_identities(case):
+    device, bias, params, _ = CASES[case]
+    q = solve_qpoint(device, bias, params)
+    assert q.vg_v - q.vs_v == pytest.approx(q.vgsq_v, abs=1e-9)
+    assert q.vd_v - q.vs_v == pytest.approx(q.vdsq_v, abs=1e-9)
+    if bias == "feedback":
+        assert q.vgsq_v == pytest.approx(q.vdsq_v, abs=1e-9)
+
+
+def test_documented_sensitivity_points():
+    base = dict(vdd=15.0, rd=2.0, rs=1.0, idss=8.0, vp=-4.0)
+    q = solve_qpoint("jfet", "self", dict(base, rs=2.0))
+    assert (q.idq_mA, q.vgsq_v, q.vdsq_v) == pytest.approx((1.219, -2.438, 10.123), abs=1e-3)
+    q = solve_qpoint("jfet", "self", dict(base, rs=0.5))
+    assert (q.idq_mA, q.vgsq_v, q.vdsq_v) == pytest.approx((3.056, -1.528, 7.361), abs=1e-3)
+    q = solve_qpoint("jfet", "self", dict(base, vdd=12.0))
+    assert (q.idq_mA, q.vgsq_v, q.vdsq_v) == pytest.approx((2.0, -2.0, 6.0), abs=1e-3)
+    q = solve_qpoint("jfet", "self", dict(base, vp=-3.0))
+    assert (q.idq_mA, q.vgsq_v, q.vdsq_v) == pytest.approx((1.641, -1.641, 10.076), abs=1e-3)
+    q = solve_qpoint("emos", "fixed",
+                     dict(vdd=15.0, rd=2.0, rs=0.0, vg=4.5, vt=2.0, k=1.0))
+    assert (q.idq_mA, q.vgsq_v, q.vdsq_v) == pytest.approx((6.25, 4.5, 2.5), abs=1e-3)
+    assert q.status == "saturation"
+    q = solve_qpoint("emos", "fixed",
+                     dict(vdd=15.0, rd=2.0, rs=0.0, vg=4.0, vt=2.5, k=1.0))
+    assert (q.idq_mA, q.vgsq_v, q.vdsq_v) == pytest.approx((2.25, 4.0, 10.5), abs=1e-3)
